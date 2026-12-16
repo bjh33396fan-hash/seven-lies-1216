@@ -1,35 +1,30 @@
-// ROLE: level building — lays out sixteen big props around one giant,
-// then tells exactly seven lies (two on the giant itself, five on the
-// props) so the two pictures differ in seven findable places and
-// nowhere else.
+// ROLE: level building — packs eighteen X-ray items into one suitcase,
+// then tampers with exactly seven of them (each tamper kind once) so
+// the flagged bag differs from the cleared bag in seven findable
+// places and nowhere else.
 
 import {
-  ACCESSORIES, ACCENT_COLORS, EYE_STYLES, FEATURE_LIES, LIES_PER_SCENE,
-  LIE_KINDS, PROPS_PER_SCENE, sceneAt,
+  CONTRABAND, ITEMS_PER_SCENE, ITEM_MATERIAL, LIES_PER_SCENE, LIE_KINDS,
+  sceneAt,
 } from './data.js';
 
 export const PANEL_W = 596;
 export const PANEL_H = 500;
-export const GIANT_X = 298;
-export const GIANT_Y = 268;
 
-// Where each feature lie sits on every giant, so markers and clicks
-// always land on the accessory, the eyes or the belly medallion.
-export const FEATURE_SPOTS = {
-  accessory: { x: GIANT_X, y: 100, r: 46 },
-  eyes: { x: GIANT_X, y: 206, r: 52 },
-  accent: { x: GIANT_X, y: 348, r: 50 },
-};
+// The suitcase body inside each panel; items live on a 6 x 3 grid
+// inside it, big enough to read at thumbnail size.
+export const CASE = { x: 66, y: 84, w: 464, h: 330 };
+const COLS = 6;
+const ROWS = 3;
 
-// Sixteen big-prop slots ringing the giant: top row, both flanks and
-// the ground line. Nothing sits behind the giant's body.
-const SLOTS = [
-  [72, 72], [164, 58], [298, 52], [432, 58], [524, 72],
-  [62, 156], [534, 156],
-  [58, 256], [538, 256],
-  [62, 354], [534, 354],
-  [80, 446], [182, 460], [298, 466], [414, 460], [516, 446],
-];
+function slotAt(i) {
+  const col = i % COLS;
+  const row = Math.floor(i / COLS);
+  return {
+    x: CASE.x + 52 + col * ((CASE.w - 104) / (COLS - 1)),
+    y: CASE.y + 62 + row * ((CASE.h - 124) / (ROWS - 1)),
+  };
+}
 
 export function makeRng(seed) {
   let state = (seed >>> 0) || 1;
@@ -50,121 +45,76 @@ function shuffled(rng, list) {
   return copy;
 }
 
-function clonePicture(picture) {
-  return {
-    features: { ...picture.features },
-    props: picture.props.map((p) => ({ ...p })),
-  };
-}
-
-// Build one scene: the honest picture, the lying picture, and the
-// seven lies that separate them, each with a click target.
+// Build one scene: the cleared bag, the flagged bag, and the seven
+// tampers that separate them, each with a click target.
 export function buildLevel(sceneIndex, seed) {
   const scene = sceneAt(sceneIndex);
   const rng = makeRng(seed * 7919 + sceneIndex * 104729 + 13);
 
   const kinds = [];
-  while (kinds.length < PROPS_PER_SCENE) kinds.push(...shuffled(rng, scene.props));
-  const props = SLOTS.map(([x, y], i) => ({
-    kind: kinds[i],
-    x: x + Math.round((rng() - 0.5) * 18),
-    y: y + Math.round((rng() - 0.5) * 14),
-    r: 30 + Math.round(rng() * 9),
-    flip: rng() < 0.5,
-    tint: Math.floor(rng() * ACCENT_COLORS.length),
-    gone: false,
-  }));
-
-  const features = {
-    accessory: ACCESSORIES[Math.floor(rng() * ACCESSORIES.length)],
-    eyes: 'open',
-    accent: ACCENT_COLORS.indexOf(scene.accent) >= 0
-      ? ACCENT_COLORS.indexOf(scene.accent)
-      : Math.floor(rng() * ACCENT_COLORS.length),
-  };
-
-  const before = { features, props };
-  const after = clonePicture(before);
-  const lies = [];
-
-  // Two lies live on the giant; five live on the props. The seven lie
-  // kinds are dealt out so each kind is used exactly once.
-  const featureTargets = shuffled(rng, FEATURE_LIES).slice(0, 2);
-  const propTargets = shuffled(rng, props.map((_, i) => i)).slice(0, LIES_PER_SCENE - 2);
-  const featureKinds = shuffled(rng, ['vanish', 'recolor', 'swap']);
-  const usedKinds = featureKinds.slice(0, 2);
-  const propKinds = shuffled(rng, LIE_KINDS.filter((k) => !usedKinds.includes(k)));
-
-  featureTargets.forEach((feature, i) => {
-    const kind = featureKinds[i];
-    tellFeatureLie(after.features, feature, kind, rng);
-    const spot = FEATURE_SPOTS[feature];
-    lies.push({
-      id: lies.length, kind, feature, propIndex: -1,
-      x: spot.x, y: spot.y, r: spot.r,
-      label: featureLabel(feature, kind),
-    });
+  while (kinds.length < ITEMS_PER_SCENE) kinds.push(...shuffled(rng, scene.items));
+  const items = kinds.slice(0, ITEMS_PER_SCENE).map((kind, i) => {
+    const slot = slotAt(i);
+    return {
+      kind,
+      x: Math.round(slot.x + (rng() - 0.5) * 16),
+      y: Math.round(slot.y + (rng() - 0.5) * 18),
+      r: 33 + Math.round(rng() * 6),
+      flip: rng() < 0.5,
+      material: ITEM_MATERIAL[kind],
+      gone: false,
+    };
   });
 
-  propTargets.forEach((propIndex, i) => {
-    const kind = propKinds[i];
-    const prop = after.props[propIndex];
-    tellPropLie(prop, kind, scene, rng);
+  const before = { items };
+  const after = { items: items.map((p) => ({ ...p })) };
+  const lies = [];
+
+  const targets = shuffled(rng, items.map((_, i) => i)).slice(0, LIES_PER_SCENE);
+  const kindsDealt = shuffled(rng, LIE_KINDS);
+  targets.forEach((itemIndex, i) => {
+    const kind = kindsDealt[i];
+    const item = after.items[itemIndex];
+    tellLie(item, kind, rng);
     lies.push({
-      id: lies.length, kind, feature: null, propIndex,
-      x: prop.x, y: prop.y, r: Math.max(44, prop.r + 16),
-      label: propLabel(prop.kind, kind),
+      id: lies.length, kind, itemIndex,
+      x: item.x, y: item.y, r: 48,
+      label: lieLabel(before.items[itemIndex].kind, item.kind, kind),
     });
   });
 
   return { scene, sceneIndex, before, after, lies };
 }
 
-function tellFeatureLie(features, feature, kind, rng) {
-  if (feature === 'accessory') {
-    if (kind === 'vanish') features.accessory = 'none';
-    else if (kind === 'swap') {
-      const others = ACCESSORIES.filter((a) => a !== features.accessory);
-      features.accessory = others[Math.floor(rng() * others.length)];
-    } else features.accessory = 'none';
-  } else if (feature === 'eyes') {
-    const others = EYE_STYLES.filter((e) => e !== features.eyes);
-    features.eyes = others[Math.floor(rng() * others.length)];
-  } else if (feature === 'accent') {
-    features.accent = (features.accent + 1 + Math.floor(rng() * 3)) % ACCENT_COLORS.length;
-  }
-}
+const MATERIAL_CYCLE = ['organic', 'metal', 'dense'];
 
-function tellPropLie(prop, kind, scene, rng) {
-  if (kind === 'vanish') prop.gone = true;
-  else if (kind === 'recolor') prop.tint = (prop.tint + 2) % ACCENT_COLORS.length;
-  else if (kind === 'grow') prop.r = Math.round(prop.r * 1.5);
-  else if (kind === 'shrink') prop.r = Math.round(prop.r * 0.52);
-  else if (kind === 'move') prop.x += prop.x < GIANT_X ? 62 : -62;
-  else if (kind === 'flip') prop.flip = !prop.flip;
+function tellLie(item, kind, rng) {
+  if (kind === 'vanish') item.gone = true;
+  else if (kind === 'recolor') {
+    const i = MATERIAL_CYCLE.indexOf(item.material);
+    item.material = MATERIAL_CYCLE[(i + 1 + Math.floor(rng() * 2)) % 3];
+  } else if (kind === 'grow') item.r = Math.round(item.r * 1.45);
+  else if (kind === 'shrink') item.r = Math.round(item.r * 0.52);
+  else if (kind === 'move') item.x += item.x < PANEL_W / 2 ? 54 : -54;
+  else if (kind === 'flip') item.flip = !item.flip;
   else if (kind === 'swap') {
-    const others = scene.props.filter((k) => k !== prop.kind);
-    prop.kind = others[Math.floor(rng() * others.length)];
+    const others = CONTRABAND.filter((k) => k !== item.kind);
+    item.kind = others[Math.floor(rng() * others.length)];
+    item.material = ITEM_MATERIAL[item.kind];
   }
 }
 
-function featureLabel(feature, kind) {
-  if (feature === 'accessory') return kind === 'vanish' ? 'The accessory is gone' : 'A different accessory';
-  if (feature === 'eyes') return 'The eyes changed';
-  return 'The medallion changed colour';
-}
-
-function propLabel(kind, lieKind) {
-  const name = kind.replace(/^\w/, (c) => c.toUpperCase());
+function lieLabel(beforeKind, afterKind, lieKind) {
+  const name = (k) => k.replace(/^\w/, (c) => c.toUpperCase());
+  if (lieKind === 'swap') return `A ${name(afterKind).toLowerCase()} was smuggled in`;
   const verbs = {
-    vanish: 'vanished', recolor: 'changed colour', grow: 'grew',
-    shrink: 'shrank', move: 'moved', flip: 'turned around', swap: 'became something else',
+    vanish: 'vanished', recolor: 'changed material on the scanner',
+    grow: 'grew', shrink: 'shrank', move: 'moved', flip: 'turned around',
   };
-  return `The ${name.toLowerCase()} ${verbs[lieKind]}`;
+  return `The ${name(beforeKind).toLowerCase()} ${verbs[lieKind]}`;
 }
 
-// Which lie (if any) a panel-local click lands on. Nearest wins, so
-// overlapping rings never steal each other's clicks.
+// Which tamper (if any) a panel-local click lands on. Nearest wins.
 export function lieAt(lies, found, x, y) {
   let best = null;
   let bestDist = Infinity;

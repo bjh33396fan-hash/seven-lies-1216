@@ -1,21 +1,23 @@
-# SEVEN LIES — One giant in every picture. Seven lies to catch.
+# CONTRABAND — Two suitcases through the X-ray. Seven things shouldn't be there.
 
-A spot-the-difference game of giants. Every scene is one poster-sized
-giant — a fox, a whale, a rocket, an octopus, a peacock — standing in
-a dense layered world (a lit village under mountains, a reef, a
-starfield) and shown twice, side by side. The right-hand picture is
-lying: it hides **7 lies**,
-two of them on the giant itself (its accessory, its eyes, or the
-medallion on its belly) and five among the big props around it.
+A spot-the-difference game at airport security. Every scene is one
+traveller's suitcase on the scanner belt — a beach holiday, a safari,
+a touring musician, a pirate's booty — shown twice as an X-ray,
+side by side: the cleared bag and the flagged bag. The flagged bag
+has been tampered with: **7 things** in it shouldn't be there, or
+have changed since the first scan. Items glow in real scanner
+colours — organic orange, metal blue, dense white — and the
+contraband (a snake, a skull, a gold bar, a diamond) hides among
+the shoes, books and toothbrushes.
 
-- **16 giants** · **112 lies** · **256 big props** · 31 prop kinds
-- Every scene tells each kind of lie exactly once: vanish, recolour,
-  grow, shrink, move, flip, swap
-- Click either picture to catch a lie; found lies get numbered coral
-  rings on both pictures, and a huge counter shows how many remain
-- Four minutes per giant, wrong clicks cost five seconds, three hints
-- Stars per giant and progress saved between visits
-- Mouse and keyboard (H hint, R retry, ←/→ change giant, M mute)
+- **12 suitcases** · **84 contraband swaps** · **216 items scanned** · 32 item kinds
+- Every bag is tampered with in each way exactly once: vanish,
+  recolour (material change), grow, shrink, move, flip, swap
+- Click either bag to flag a tamper; found ones get numbered coral
+  rings on both X-rays, and a huge counter shows how many remain
+- Four minutes per bag, wrong clicks cost five seconds, three hints
+- Stars per bag and progress saved between visits
+- Mouse and keyboard (H hint, R retry, ←/→ change bag, M mute)
 - Offline static files, synthesized sound, no library, no network
 
 Open `game/index.html` in a desktop browser to play.

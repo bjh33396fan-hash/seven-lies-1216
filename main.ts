@@ -1,17 +1,20 @@
-// SEVEN LIES — One giant in every picture. Seven lies to catch.
-// A spot-the-difference game of giants: 16 poster-sized giants (fox,
-// whale, rocket, owl, octopus, sunflower, turtle, balloon, robot,
-// frog, elephant, mushroom, penguin, dragon, cactus, peacock), each
-// in a dense layered world (lit village, reef or starfield), each
-// scene two near-identical pictures side by side. The right picture
-// hides 7 lies — two on the giant itself (its accessory, its eyes or
-// its belly medallion) and five among 16 big props — 112 lies and 256
-// big props in all, every lie kind used once per scene (vanish,
-// recolour, grow, shrink, move, flip, swap). Click either picture to
-// catch a lie; found lies get numbered coral rings on both pictures
-// and a huge counter shows how many remain. Four minutes a giant,
-// three hints, stars and progress saved. Offline static files, mouse
-// and keyboard, synthesized sound, no library.
+// CONTRABAND — Two suitcases through the X-ray. Seven things
+// shouldn't be there. A spot-the-difference game at airport
+// security: 12 suitcases (beach holiday, business trip, ski weekend,
+// safari, touring musician, fishing trip, camping, wedding guest,
+// space camp, travelling chef, photographer, pirate booty), each
+// shown twice as a scanner X-ray side by side — the cleared bag and
+// the flagged bag — with 18 glowing items packed inside (organic
+// orange, metal blue, dense white, as a real scanner paints them).
+// The flagged bag hides 7 tampers among the 216 items scanned, 84
+// contraband swaps in all, every tamper kind used once per bag
+// (vanish, recolour, grow, shrink, move, flip, swap — the swap
+// always smuggles in contraband: a snake, a skull, a gold bar).
+// Click either bag to flag a tamper; found ones get numbered coral
+// rings on both X-rays and a huge counter shows how many remain.
+// Four minutes a bag, three hints, stars and progress saved.
+// Offline static files, mouse and keyboard, synthesized sound, no
+// library.
 //
 // This entrypoint hands the game in: it copies game/ and screenshots/
 // beside this file to /output and writes /output/dossier.json with the

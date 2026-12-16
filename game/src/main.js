@@ -1,6 +1,6 @@
-// ROLE: game flow — sixteen giants in order, four minutes each, click
-// either picture to catch a lie, wrong clicks cost five seconds,
-// three hints per giant, stars and progress saved between visits.
+// ROLE: game flow — twelve suitcases in order, four minutes each,
+// click either X-ray to flag a tamper, wrong clicks cost five
+// seconds, three hints per bag, stars and progress saved.
 
 import { COUNTS, HINTS_PER_SCENE, SECONDS_PER_SCENE } from './data.js';
 import { buildLevel, lieAt, PANEL_H, PANEL_W } from './engine.js';
@@ -32,21 +32,21 @@ let lastTick = performance.now();
 
 function loadSave() {
   try {
-    const raw = localStorage.getItem('seven-lies-save');
+    const raw = localStorage.getItem('contraband-save');
     if (raw) return JSON.parse(raw);
   } catch { /* private mode: play without saving */ }
   return { cleared: [], stars: {} };
 }
 function storeSave() {
   try {
-    localStorage.setItem('seven-lies-save', JSON.stringify({
+    localStorage.setItem('contraband-save', JSON.stringify({
       cleared: [...state.cleared], stars: save.stars,
     }));
   } catch { /* ignore */ }
 }
 
 function startScene(index, seed = 1) {
-  state.sceneIndex = ((index % COUNTS.giants) + COUNTS.giants) % COUNTS.giants;
+  state.sceneIndex = ((index % COUNTS.suitcases) + COUNTS.suitcases) % COUNTS.suitcases;
   level = buildLevel(state.sceneIndex, seed + state.sceneIndex * 31);
   state.found = new Set();
   state.wrongMarks = [];
@@ -75,17 +75,17 @@ function clearScene() {
   save.stars[state.sceneIndex] = Math.max(save.stars[state.sceneIndex] || 0, stars);
   storeSave();
   soundClear();
-  const done = state.cleared.size >= COUNTS.giants;
-  state.banner = done ? 'EVERY GIANT IS HONEST AGAIN!' : `${level.scene.name.toUpperCase()} — ALL 7 LIES CAUGHT`;
+  const done = state.cleared.size >= COUNTS.suitcases;
+  state.banner = done ? 'EVERY BAG CLEARED!' : `${level.scene.name.toUpperCase()} — ALL 7 FLAGGED`;
   state.bannerSub = done
     ? `Final score ${state.score} · press R to play again`
-    : `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} · click or press SPACE for the next giant`;
+    : `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} · click or press SPACE for the next bag`;
 }
 
 function timeUp() {
   state.over = true;
-  state.banner = 'TIME! THE LIES WIN THIS ONE';
-  state.bannerSub = `${state.found.size} of 7 lies caught · press R to try this giant again`;
+  state.banner = 'TIME! THE FLIGHT LEAVES WITHOUT YOU';
+  state.bannerSub = `${state.found.size} of 7 flagged · press R to scan this bag again`;
   soundWrong();
 }
 
@@ -94,7 +94,7 @@ function panelClick(clientX, clientY) {
   const x = ((clientX - rect.left) / rect.width) * VIEW_W;
   const y = ((clientY - rect.top) / rect.height) * VIEW_H;
   if (state.over) {
-    if (state.found.size === level.lies.length && state.cleared.size < COUNTS.giants) {
+    if (state.found.size === level.lies.length && state.cleared.size < COUNTS.suitcases) {
       startScene(state.sceneIndex + 1);
     }
     return;
@@ -151,7 +151,7 @@ function frame(now) {
 }
 
 // Screenshot mode: ?shot=1&scene=0&found=3&seed=7 freezes a scene with
-// some lies already ringed, exactly as a player mid-game would see it.
+// some tampers already ringed, exactly as a player mid-game sees it.
 function applyShot() {
   const scene = Number(params.get('scene') || 0);
   const seed = Number(params.get('seed') || 7);
@@ -167,7 +167,7 @@ function applyShot() {
     state.hintLie = open[0] || null;
     state.hintsLeft = HINTS_PER_SCENE - 1;
   }
-  document.title = 'SEVEN LIES — shot ready';
+  document.title = 'CONTRABAND — shot ready';
 }
 
 if (params.has('shot')) applyShot();
@@ -175,4 +175,4 @@ else startScene(0);
 requestAnimationFrame(frame);
 
 // Exposed for the robot self-test: the same objects the player uses.
-window.__sevenLies = { state, get level() { return level; }, startScene, catchLie, useHint };
+window.__contraband = { state, get level() { return level; }, startScene, catchLie, useHint };
