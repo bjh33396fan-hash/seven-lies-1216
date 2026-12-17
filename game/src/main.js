@@ -1,6 +1,6 @@
-// ROLE: game flow — twelve suitcases in order, four minutes each,
-// click either X-ray to flag a tamper, wrong clicks cost five
-// seconds, three hints per bag, stars and progress saved.
+// ROLE: game flow — twelve digs in order, four minutes each, click
+// either cliff to flag a fossil moved in the night, wrong clicks
+// cost five seconds, three hints per cliff, stars and progress saved.
 
 import { COUNTS, HINTS_PER_SCENE, SECONDS_PER_SCENE } from './data.js';
 import { buildLevel, lieAt, PANEL_H, PANEL_W } from './engine.js';
@@ -32,21 +32,21 @@ let lastTick = performance.now();
 
 function loadSave() {
   try {
-    const raw = localStorage.getItem('contraband-save');
+    const raw = localStorage.getItem('fossil-bed-save');
     if (raw) return JSON.parse(raw);
   } catch { /* private mode: play without saving */ }
   return { cleared: [], stars: {} };
 }
 function storeSave() {
   try {
-    localStorage.setItem('contraband-save', JSON.stringify({
+    localStorage.setItem('fossil-bed-save', JSON.stringify({
       cleared: [...state.cleared], stars: save.stars,
     }));
   } catch { /* ignore */ }
 }
 
 function startScene(index, seed = 1) {
-  state.sceneIndex = ((index % COUNTS.suitcases) + COUNTS.suitcases) % COUNTS.suitcases;
+  state.sceneIndex = ((index % COUNTS.digs) + COUNTS.digs) % COUNTS.digs;
   level = buildLevel(state.sceneIndex, seed + state.sceneIndex * 31);
   state.found = new Set();
   state.wrongMarks = [];
@@ -75,17 +75,17 @@ function clearScene() {
   save.stars[state.sceneIndex] = Math.max(save.stars[state.sceneIndex] || 0, stars);
   storeSave();
   soundClear();
-  const done = state.cleared.size >= COUNTS.suitcases;
-  state.banner = done ? 'EVERY BAG CLEARED!' : `${level.scene.name.toUpperCase()} — ALL 7 FLAGGED`;
+  const done = state.cleared.size >= COUNTS.digs;
+  state.banner = done ? 'EVERY CLIFF RESTORED!' : `${level.scene.name.toUpperCase()} — ALL 7 FOUND`;
   state.bannerSub = done
     ? `Final score ${state.score} · press R to play again`
-    : `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} · click or press SPACE for the next bag`;
+    : `${'★'.repeat(stars)}${'☆'.repeat(3 - stars)} · click or press SPACE for the next dig`;
 }
 
 function timeUp() {
   state.over = true;
-  state.banner = 'TIME! THE FLIGHT LEAVES WITHOUT YOU';
-  state.bannerSub = `${state.found.size} of 7 flagged · press R to scan this bag again`;
+  state.banner = 'DAWN! THE CREW ARRIVES';
+  state.bannerSub = `${state.found.size} of 7 found · press R to check this cliff again`;
   soundWrong();
 }
 
@@ -94,7 +94,7 @@ function panelClick(clientX, clientY) {
   const x = ((clientX - rect.left) / rect.width) * VIEW_W;
   const y = ((clientY - rect.top) / rect.height) * VIEW_H;
   if (state.over) {
-    if (state.found.size === level.lies.length && state.cleared.size < COUNTS.suitcases) {
+    if (state.found.size === level.lies.length && state.cleared.size < COUNTS.digs) {
       startScene(state.sceneIndex + 1);
     }
     return;
@@ -151,7 +151,7 @@ function frame(now) {
 }
 
 // Screenshot mode: ?shot=1&scene=0&found=3&seed=7 freezes a scene with
-// some tampers already ringed, exactly as a player mid-game sees it.
+// some moved fossils already ringed, exactly as a player mid-game sees it.
 function applyShot() {
   const scene = Number(params.get('scene') || 0);
   const seed = Number(params.get('seed') || 7);
@@ -167,7 +167,7 @@ function applyShot() {
     state.hintLie = open[0] || null;
     state.hintsLeft = HINTS_PER_SCENE - 1;
   }
-  document.title = 'CONTRABAND — shot ready';
+  document.title = 'FOSSIL BED — shot ready';
 }
 
 if (params.has('shot')) applyShot();
@@ -175,4 +175,4 @@ else startScene(0);
 requestAnimationFrame(frame);
 
 // Exposed for the robot self-test: the same objects the player uses.
-window.__contraband = { state, get level() { return level; }, startScene, catchLie, useHint };
+window.__fossilbed = { state, get level() { return level; }, startScene, catchLie, useHint };

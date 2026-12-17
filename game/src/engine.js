@@ -1,29 +1,30 @@
-// ROLE: level building — packs eighteen X-ray items into one suitcase,
-// then tampers with exactly seven of them (each tamper kind once) so
-// the flagged bag differs from the cleared bag in seven findable
-// places and nowhere else.
+// ROLE: level building — buries twenty-four specimens in one cliff
+// face, then moves exactly seven of them in the night (each move
+// kind once) so this morning's cliff differs from yesterday's in
+// seven findable places and nowhere else.
 
 import {
-  CONTRABAND, ITEMS_PER_SCENE, ITEM_MATERIAL, LIES_PER_SCENE, LIE_KINDS,
+  ITEMS_PER_SCENE, ITEM_MATERIAL, LIES_PER_SCENE, LIE_KINDS, MODERN,
   sceneAt,
 } from './data.js';
 
-export const PANEL_W = 596;
-export const PANEL_H = 500;
+export const PANEL_W = 620;
+export const PANEL_H = 532;
 
-// The suitcase body inside each panel; items live on a 6 x 3 grid
-// inside it, big enough to read at thumbnail size.
-export const CASE = { x: 66, y: 84, w: 464, h: 330 };
-const COLS = 6;
-const ROWS = 3;
+// The cliff face inside each panel, below the dusk sky and the
+// grass lip. Specimens are not dealt onto a grid: each is buried
+// in one of the six strata bands at a scattered depth, sized by
+// how the rock kept it — a few great bones, many small shells,
+// some half-swallowed by the layer — so the face reads as a
+// fossil outcrop, and seven quiet moves hide in it.
+export const CLIFF = { x: 24, y: 104, w: 572, h: 404 };
+export const LAYER_COUNT = 6;
 
-function slotAt(i) {
-  const col = i % COLS;
-  const row = Math.floor(i / COLS);
-  return {
-    x: CASE.x + 52 + col * ((CASE.w - 104) / (COLS - 1)),
-    y: CASE.y + 62 + row * ((CASE.h - 124) / (ROWS - 1)),
-  };
+// Layer band centres, matching the strata paint (six layers from
+// CLIFF.y to the panel foot).
+function layerCentre(layer) {
+  const layerH = (PANEL_H - CLIFF.y) / LAYER_COUNT;
+  return CLIFF.y + layerH * (layer + 0.5);
 }
 
 export function makeRng(seed) {
@@ -45,26 +46,62 @@ function shuffled(rng, list) {
   return copy;
 }
 
-// Build one scene: the cleared bag, the flagged bag, and the seven
-// tampers that separate them, each with a click target.
+// Build one scene: yesterday's cliff, this morning's cliff, and the
+// seven overnight moves that separate them, each with a click target.
 export function buildLevel(sceneIndex, seed) {
   const scene = sceneAt(sceneIndex);
   const rng = makeRng(seed * 7919 + sceneIndex * 104729 + 13);
 
   const kinds = [];
   while (kinds.length < ITEMS_PER_SCENE) kinds.push(...shuffled(rng, scene.items));
-  const items = kinds.slice(0, ITEMS_PER_SCENE).map((kind, i) => {
-    const slot = slotAt(i);
-    return {
+  // Poisson-style scatter along the layer bands: candidates are
+  // rejected when they crowd a neighbour, so specimens cluster
+  // and gap like a real bone bed yet every click centre stays
+  // its own target. Sizes vary widely — the rock kept a few
+  // great pieces and many small ones — and each specimen takes
+  // the tilt and burial depth of its layer.
+  const items = [];
+  for (const kind of kinds.slice(0, ITEMS_PER_SCENE)) {
+    let placed = null;
+    for (let attempt = 0; attempt < 220 && !placed; attempt++) {
+      const layer = Math.min(LAYER_COUNT - 1,
+        Math.floor(Math.pow(rng(), 0.92) * LAYER_COUNT));
+      const big = rng();
+      const r = big < 0.16 ? 40 + rng() * 7
+        : big < 0.62 ? 29 + rng() * 9 : 21 + rng() * 8;
+      const x = CLIFF.x + 46 + rng() * (CLIFF.w - 92);
+      const y = layerCentre(layer) + (rng() - 0.5) * 44;
+      const clear = items.every((p) => Math.hypot(p.x - x, p.y - y)
+        > (p.r + r) * 0.92 + 14);
+      if (clear && y > CLIFF.y + 40 && y < PANEL_H - 46) {
+        placed = { x, y, r, layer };
+      }
+    }
+    if (!placed) { // crowded seed: take the last candidate anyway
+      const layer = items.length % LAYER_COUNT;
+      placed = {
+        x: CLIFF.x + 60 + rng() * (CLIFF.w - 120),
+        y: layerCentre(layer), r: 27, layer,
+      };
+    }
+    items.push({
       kind,
-      x: Math.round(slot.x + (rng() - 0.5) * 16),
-      y: Math.round(slot.y + (rng() - 0.5) * 18),
-      r: 33 + Math.round(rng() * 6),
+      x: Math.round(placed.x),
+      y: Math.round(placed.y),
+      r: Math.round(placed.r),
+      layer: placed.layer,
+      // Tilt follows the layer's dip; burial is how much of the
+      // specimen the rock still covers; tone is how far its
+      // colour has melted toward the surrounding stratum.
+      tilt: Math.round(((rng() - 0.5) * 0.62
+        + (placed.layer % 2 ? 0.07 : -0.07)) * 100) / 100,
+      bury: Math.round((0.08 + rng() * 0.34) * 100) / 100,
+      tone: Math.round((0.22 + rng() * 0.3) * 100) / 100,
       flip: rng() < 0.5,
       material: ITEM_MATERIAL[kind],
       gone: false,
-    };
-  });
+    });
+  }
 
   const before = { items };
   const after = { items: items.map((p) => ({ ...p })) };
@@ -78,7 +115,7 @@ export function buildLevel(sceneIndex, seed) {
     tellLie(item, kind, rng);
     lies.push({
       id: lies.length, kind, itemIndex,
-      x: item.x, y: item.y, r: 48,
+      x: item.x, y: item.y, r: Math.max(38, Math.min(52, item.r + 16)),
       label: lieLabel(before.items[itemIndex].kind, item.kind, kind),
     });
   });
@@ -86,35 +123,38 @@ export function buildLevel(sceneIndex, seed) {
   return { scene, sceneIndex, before, after, lies };
 }
 
-const MATERIAL_CYCLE = ['organic', 'metal', 'dense'];
+// Recolour deepens within the same preservation family; grow,
+// shrink and move are nudges, not leaps. The seven moves should
+// reward a careful second look, not announce themselves.
+const DEEPER = { bone: 'boneDeep', mineral: 'mineralDeep', amber: 'amberDeep' };
 
 function tellLie(item, kind, rng) {
   if (kind === 'vanish') item.gone = true;
   else if (kind === 'recolor') {
-    const i = MATERIAL_CYCLE.indexOf(item.material);
-    item.material = MATERIAL_CYCLE[(i + 1 + Math.floor(rng() * 2)) % 3];
-  } else if (kind === 'grow') item.r = Math.round(item.r * 1.45);
-  else if (kind === 'shrink') item.r = Math.round(item.r * 0.52);
-  else if (kind === 'move') item.x += item.x < PANEL_W / 2 ? 54 : -54;
+    item.material = DEEPER[item.material] || item.material;
+  } else if (kind === 'grow') item.r = Math.round(item.r * 1.12);
+  else if (kind === 'shrink') item.r = Math.round(item.r * 0.88);
+  else if (kind === 'move') item.x += item.x < PANEL_W / 2 ? 20 : -20;
   else if (kind === 'flip') item.flip = !item.flip;
   else if (kind === 'swap') {
-    const others = CONTRABAND.filter((k) => k !== item.kind);
+    const others = MODERN.filter((k) => k !== item.kind);
     item.kind = others[Math.floor(rng() * others.length)];
     item.material = ITEM_MATERIAL[item.kind];
   }
 }
 
 function lieLabel(beforeKind, afterKind, lieKind) {
-  const name = (k) => k.replace(/^\w/, (c) => c.toUpperCase());
-  if (lieKind === 'swap') return `A ${name(afterKind).toLowerCase()} was smuggled in`;
+  const name = (k) => k.replace(/^plastic/, 'plastic ').toLowerCase();
+  if (lieKind === 'swap') return `A ${name(afterKind)} was planted overnight`;
   const verbs = {
-    vanish: 'vanished', recolor: 'changed material on the scanner',
+    vanish: 'was dug out', recolor: 'changed preservation',
     grow: 'grew', shrink: 'shrank', move: 'moved', flip: 'turned around',
   };
-  return `The ${name(beforeKind).toLowerCase()} ${verbs[lieKind]}`;
+  return `The ${name(beforeKind)} ${verbs[lieKind]}`;
 }
 
-// Which tamper (if any) a panel-local click lands on. Nearest wins.
+// Which overnight move (if any) a panel-local click lands on.
+// Nearest wins.
 export function lieAt(lies, found, x, y) {
   let best = null;
   let bestDist = Infinity;

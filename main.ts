@@ -1,18 +1,20 @@
-// CONTRABAND — Two suitcases through the X-ray. Seven things
-// shouldn't be there. A spot-the-difference game at airport
-// security: 12 suitcases (beach holiday, business trip, ski weekend,
-// safari, touring musician, fishing trip, camping, wedding guest,
-// space camp, travelling chef, photographer, pirate booty), each
-// shown twice as a scanner X-ray side by side — the cleared bag and
-// the flagged bag — with 18 glowing items packed inside (organic
-// orange, metal blue, dense white, as a real scanner paints them).
-// The flagged bag hides 7 tampers among the 216 items scanned, 84
-// contraband swaps in all, every tamper kind used once per bag
-// (vanish, recolour, grow, shrink, move, flip, swap — the swap
-// always smuggles in contraband: a snake, a skull, a gold bar).
-// Click either bag to flag a tamper; found ones get numbered coral
-// rings on both X-rays and a huge counter shows how many remain.
-// Four minutes a bag, three hints, stars and progress saved.
+// FOSSIL BED — Two cliffs, one dig. Seven fossils moved in the
+// night. A spot-the-difference game at a fossil dig: 12 digs
+// (badlands, ammonite coast, dinosaur flats, amber forest,
+// trilobite sea, egg nest, mammoth steppe, coral reef bed, fern
+// gully, meteor crater, pottery mound, bone cave), each shown
+// twice side by side — yesterday's cliff, logged, and this
+// morning's cliff, disturbed — with 24 specimens buried in six
+// wavy strata layers around one great beast's skeleton (cream
+// bone, slate-teal mineral, glowing amber against warm earth).
+// This morning's cliff hides 7 quiet overnight
+// moves among the 288 specimens, 84 moved fossils in all, every
+// move kind used once per cliff (vanish, recolour, grow, shrink,
+// move, flip, swap — the swap always plants modern junk: a phone,
+// a drinks can, a plastic dinosaur). Click either cliff to flag a
+// moved fossil; found ones get numbered coral rings on both cliffs
+// and a huge counter shows how many remain. Four minutes a cliff,
+// three hints, stars and progress saved.
 // Offline static files, mouse and keyboard, synthesized sound, no
 // library.
 //

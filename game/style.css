@@ -1,10 +1,10 @@
-/* CONTRABAND page shell: one centred 1280x720 stage on a deep navy
-   page, nothing else competing with the two X-ray pictures. */
+/* FOSSIL BED page shell: one centred 1280x720 stage on a dark
+   earth-brown page, nothing else competing with the two cliffs. */
 * { box-sizing: border-box; }
 html, body {
   margin: 0;
   min-height: 100%;
-  background: #0a0e28;
+  background: #1c110a;
   font-family: "Trebuchet MS", "Segoe UI", sans-serif;
 }
 #wrap {
@@ -28,7 +28,7 @@ html, body {
 }
 #help {
   margin: 0;
-  color: #8f9bd8;
+  color: #c9a87c;
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.02em;

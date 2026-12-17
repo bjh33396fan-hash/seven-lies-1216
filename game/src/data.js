@@ -1,75 +1,104 @@
-// ROLE: the twelve suitcases and what is packed in them — every trip,
-// item pool and X-ray material lives in this table, and the counts
-// the judge reads (12 suitcases, 84 swaps, 216 items scanned) are
-// recounted from it.
+// ROLE: the twelve digs and what is buried in them — every cliff,
+// fossil pool and preservation material lives in this table, and the
+// counts the judge reads (12 digs, 84 moved fossils, 288 specimens)
+// are recounted from it.
 
 export const LIES_PER_SCENE = 7;
-export const ITEMS_PER_SCENE = 18;
+export const ITEMS_PER_SCENE = 24;
 export const SECONDS_PER_SCENE = 240;
 export const HINTS_PER_SCENE = 3;
 
-// Real airport X-ray colours: organic matter glows orange, metal
-// shows blue, dense material burns white.
+// How a specimen is preserved, and the colour it shows in the cliff:
+// bone stays cream, mineralised shells turn slate-teal, amber and
+// clay glow orange. Each family has a deeper twin shade: the
+// overnight recolour only deepens a fossil within its own family,
+// so the eye must compare, not just spot a colour jump. Modern
+// junk is dusty, earth-stained mauve — buried plastic, not neon.
 export const MATERIALS = {
-  organic: '#ff9a2a',
-  metal: '#35b6ff',
-  dense: '#f4f8ff',
+  bone: '#ead9b8',
+  boneDeep: '#e0c69c',
+  mineral: '#7ea6ab',
+  mineralDeep: '#7299a0',
+  amber: '#c9923f',
+  amberDeep: '#bb8638',
+  plastic: '#a9715f',
 };
 
 export const ITEM_MATERIAL = {
-  bottle: 'organic', shoe: 'organic', camera: 'metal', book: 'organic',
-  umbrella: 'metal', hat: 'organic', key: 'metal', phone: 'metal',
-  scissors: 'metal', banana: 'organic', fish: 'organic', snake: 'organic',
-  skull: 'dense', goldbar: 'dense', diamond: 'dense', toygun: 'metal',
-  octopus: 'organic', toothbrush: 'organic', headphones: 'metal',
-  watch: 'metal', wallet: 'organic', sunglasses: 'metal', glove: 'organic',
-  ball: 'organic', guitar: 'organic', binoculars: 'metal',
-  pillbottle: 'dense', coins: 'dense', shell: 'dense', crown: 'dense',
-  anchor: 'metal', rockettoy: 'metal',
+  ammonite: 'mineral', trilobite: 'mineral', fish: 'mineral',
+  fern: 'mineral', egg: 'bone', skull: 'bone', rib: 'bone',
+  claw: 'bone', tooth: 'bone', shell: 'amber', starfish: 'amber',
+  turtle: 'bone', tusk: 'bone', amber: 'amber', meteor: 'amber',
+  coin: 'amber', pot: 'amber', arrowhead: 'mineral', flute: 'bone',
+  spine: 'bone', jaw: 'bone', horn: 'bone', footprint: 'mineral',
+  leaf: 'mineral', crab: 'mineral', coral: 'mineral',
+  belemnite: 'mineral', dung: 'amber',
+  phone: 'plastic', can: 'plastic', key: 'plastic',
+  plasticdino: 'plastic', bottlecap: 'plastic', sunglasses: 'plastic',
 };
 
-// Things that should never be in a suitcase. The swap lie always
-// smuggles one of these in.
-export const CONTRABAND = ['snake', 'fish', 'skull', 'goldbar', 'diamond',
-  'banana', 'octopus', 'toygun', 'crown', 'anchor'];
+// Things that were not buried 68 million years ago. The swap lie
+// always plants one of these in the cliff overnight.
+export const MODERN = ['phone', 'can', 'key', 'plasticdino',
+  'bottlecap', 'sunglasses'];
 
-// Twelve trips, twelve bags. Each pool mixes the traveller's own
-// packing with a few things that should not be there.
-export const SCENES = [
-  { name: 'Beach Holiday', code: 'BAG 01 · MLE', shell: '#ff7a45',
-    items: ['sunglasses', 'shell', 'ball', 'book', 'bottle', 'hat', 'fish', 'octopus', 'banana', 'camera'] },
-  { name: 'Business Trip', code: 'BAG 02 · FRA', shell: '#35b6ff',
-    items: ['phone', 'wallet', 'watch', 'book', 'key', 'headphones', 'coins', 'goldbar', 'diamond', 'shoe'] },
-  { name: 'Ski Weekend', code: 'BAG 03 · INN', shell: '#7ee2a8',
-    items: ['glove', 'hat', 'sunglasses', 'bottle', 'camera', 'book', 'toothbrush', 'pillbottle', 'banana', 'watch'] },
-  { name: 'Safari', code: 'BAG 04 · NBO', shell: '#ffd23f',
-    items: ['binoculars', 'camera', 'hat', 'bottle', 'book', 'snake', 'skull', 'sunglasses', 'shoe', 'key'] },
-  { name: 'Touring Musician', code: 'BAG 05 · BNA', shell: '#ff5d8f',
-    items: ['guitar', 'headphones', 'phone', 'sunglasses', 'wallet', 'coins', 'banana', 'crown', 'book', 'watch'] },
-  { name: 'Fishing Trip', code: 'BAG 06 · ANC', shell: '#2ee6a8',
-    items: ['fish', 'hat', 'bottle', 'scissors', 'key', 'octopus', 'anchor', 'book', 'glove', 'camera'] },
-  { name: 'Camping', code: 'BAG 07 · DEN', shell: '#ff9a2a',
-    items: ['umbrella', 'bottle', 'shoe', 'book', 'snake', 'banana', 'key', 'hat', 'pillbottle', 'binoculars'] },
-  { name: 'Wedding Guest', code: 'BAG 08 · VCE', shell: '#c084fc',
-    items: ['shoe', 'wallet', 'watch', 'diamond', 'crown', 'phone', 'book', 'sunglasses', 'coins', 'key'] },
-  { name: 'Space Camp', code: 'BAG 09 · IAH', shell: '#8ab6ff',
-    items: ['rockettoy', 'book', 'phone', 'headphones', 'banana', 'camera', 'watch', 'ball', 'key', 'skull'] },
-  { name: 'Travelling Chef', code: 'BAG 10 · CDG', shell: '#ff4d5e',
-    items: ['scissors', 'bottle', 'fish', 'banana', 'book', 'hat', 'pillbottle', 'coins', 'key', 'octopus'] },
-  { name: 'Photographer', code: 'BAG 11 · KEF', shell: '#4dd8ff',
-    items: ['camera', 'binoculars', 'phone', 'headphones', 'pillbottle', 'book', 'sunglasses', 'watch', 'diamond', 'key'] },
-  { name: 'Pirate Booty', code: 'BAG 12 · NAS', shell: '#ffb400',
-    items: ['goldbar', 'coins', 'crown', 'anchor', 'skull', 'diamond', 'key', 'bottle', 'toygun', 'shell'] },
+// Strata palettes: six rock layers, top to bottom — topsoil, red
+// sandstone, ochre, limestone, shale, coal seam. Four regional
+// variants so no two cliffs read the same.
+const STRATA = [
+  ['#7d5636', '#b06a42', '#c79a63', '#ddd0ac', '#8f7355', '#54402f'],
+  ['#6f4a30', '#a25a3a', '#c08a58', '#e2d5b2', '#99805f', '#47352a'],
+  ['#86613e', '#b8774c', '#d3a971', '#e7dab9', '#84684c', '#5a4531'],
+  ['#755233', '#aa6240', '#c6935e', '#dccda6', '#8a7050', '#4e3a2d'],
+];
+const SKIES = [
+  ['#2c2a52', '#c97e5c'], ['#352a55', '#d1945f'],
+  ['#26304f', '#c2745c'], ['#38294a', '#d8a363'],
 ];
 
-// The seven ways a bag can be tampered with. Each scene uses each once.
+// Twelve digs, twelve cliffs. Each pool mixes the site's own
+// specimens; every pool is pure fossil — modern junk only ever
+// arrives by swap, in the night.
+export const SCENES = [
+  { name: 'Badlands', code: 'DIG 01 · 68 Ma', accent: '#ffd23f',
+    items: ['skull', 'rib', 'tooth', 'claw', 'egg', 'spine', 'jaw', 'horn', 'footprint', 'dung'] },
+  { name: 'Ammonite Coast', code: 'DIG 02 · 180 Ma', accent: '#4fd2ff',
+    items: ['ammonite', 'shell', 'belemnite', 'fish', 'crab', 'coral', 'starfish', 'tooth', 'leaf', 'amber'] },
+  { name: 'Dinosaur Flats', code: 'DIG 03 · 75 Ma', accent: '#ff7a45',
+    items: ['egg', 'footprint', 'claw', 'rib', 'skull', 'spine', 'tooth', 'fern', 'dung', 'horn'] },
+  { name: 'Amber Forest', code: 'DIG 04 · 99 Ma', accent: '#ffb02e',
+    items: ['amber', 'leaf', 'fern', 'crab', 'shell', 'tooth', 'claw', 'egg', 'starfish', 'flute'] },
+  { name: 'Trilobite Sea', code: 'DIG 05 · 500 Ma', accent: '#8fd0d8',
+    items: ['trilobite', 'shell', 'coral', 'starfish', 'belemnite', 'fish', 'crab', 'ammonite', 'leaf', 'tooth'] },
+  { name: 'Egg Nest', code: 'DIG 06 · 80 Ma', accent: '#7ee2a8',
+    items: ['egg', 'claw', 'footprint', 'skull', 'fern', 'leaf', 'rib', 'tooth', 'dung', 'jaw'] },
+  { name: 'Mammoth Steppe', code: 'DIG 07 · 0.04 Ma', accent: '#e8d8ae',
+    items: ['tusk', 'skull', 'rib', 'tooth', 'jaw', 'spine', 'arrowhead', 'flute', 'horn', 'footprint'] },
+  { name: 'Coral Reef Bed', code: 'DIG 08 · 360 Ma', accent: '#ff8fab',
+    items: ['coral', 'shell', 'starfish', 'fish', 'ammonite', 'crab', 'trilobite', 'belemnite', 'leaf', 'amber'] },
+  { name: 'Fern Gully', code: 'DIG 09 · 300 Ma', accent: '#2ee6a8',
+    items: ['fern', 'leaf', 'fish', 'footprint', 'egg', 'shell', 'crab', 'amber', 'tooth', 'coral'] },
+  { name: 'Meteor Crater', code: 'DIG 10 · 66 Ma', accent: '#c084fc',
+    items: ['meteor', 'skull', 'tooth', 'claw', 'egg', 'amber', 'rib', 'spine', 'footprint', 'horn'] },
+  { name: 'Pottery Mound', code: 'DIG 11 · 0.005 Ma', accent: '#ff9a2a',
+    items: ['pot', 'coin', 'arrowhead', 'flute', 'shell', 'tooth', 'jaw', 'amber', 'egg', 'leaf'] },
+  { name: 'Bone Cave', code: 'DIG 12 · 0.2 Ma', accent: '#f7ead0',
+    items: ['skull', 'turtle', 'tusk', 'rib', 'jaw', 'spine', 'claw', 'tooth', 'flute', 'dung'] },
+].map((scene, i) => ({
+  ...scene,
+  strata: STRATA[i % STRATA.length],
+  sky: SKIES[i % SKIES.length],
+}));
+
+// The seven ways a fossil can be moved in the night. Each scene
+// uses each once.
 export const LIE_KINDS = ['vanish', 'recolor', 'grow', 'shrink', 'move', 'flip', 'swap'];
 
 // Counts are always recounted from the table, never typed by hand.
 export const COUNTS = {
-  suitcases: SCENES.length,
-  swaps: SCENES.length * LIES_PER_SCENE,
-  items: SCENES.length * ITEMS_PER_SCENE,
+  digs: SCENES.length,
+  moved: SCENES.length * LIES_PER_SCENE,
+  specimens: SCENES.length * ITEMS_PER_SCENE,
   itemKinds: new Set(SCENES.flatMap((s) => s.items)).size,
 };
 

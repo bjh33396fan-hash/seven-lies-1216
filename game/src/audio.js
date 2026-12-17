@@ -1,5 +1,6 @@
-// ROLE: tiny synthesized sound — a bright pop for a tamper flagged,
-// a low buzz for a wrong click, a fanfare when a bag is cleared.
+// ROLE: tiny synthesized sound — a bright pop for a moved fossil
+// found, a low buzz for a wrong click, a fanfare when a cliff is
+// restored.
 // No audio files, everything is WebAudio oscillators.
 
 let ctx = null;
